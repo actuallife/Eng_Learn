@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Business Quest | 衝刺 800 分</title>
+    <style>
+        :root {
+            --primary: #4F46E5; /* 專業藍紫 */
+            --secondary: #10B981; /* 成功綠 */
+            --accent: #F59E0B; /* 金色證書黃 */
+            --danger: #EF4444;
+            --bg: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text: #1F2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header / Stats Bar */
+        header {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-pill {
+            background: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Dashboard / Mission Select */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .mission-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border-left: 5px solid var(--primary);
+        }
+
+        .mission-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .mission-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .mission-desc {
+            font-size: 0.9rem;
+            color: #6B7280;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            background: #E5E7EB;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Game Interface (Hidden by default) */
+        .game-area {
+            display: none; /* JS will toggle this */
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-badge {
+            background: #DBEAFE;
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: var(--bg);
+            border: 2px solid transparent;
+            padding: 1rem;
+            text-align: left;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover {
+            background: #E0E7FF;
+            border-color: var(--primary);
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            background: #D1FAE5;
+            border-color: var(--secondary);
+            color: #065F46;
+        }
+
+        .option-btn.wrong {
+            background: #FEE2E2;
+            border-color: var(--danger);
+            color: #991B1B;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #F0F9FF;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            width: 100%;
+            display: none;
+        }
+
+        .btn-next:hover {
+            background: #4338CA;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: none;
+            color: #6B7280;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <span>🚀</span> TOEIC Business Quest
+        </div>
+        <div class="stats-container">
+            <div class="stat-pill">
+                <span>🔥</span> <span id="streak">0</span> 連勝
+            </div>
+            <div class="stat-pill" style="color: var(--primary);">
+                <span>⭐</span> <span id="score">0</span> XP
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div id="dashboard">
+            <h2 style="margin-bottom: 20px;">選擇你的挑戰任務</h2>
+            <div class="dashboard-grid">
+                <div class="mission-card" onclick="startGame('grammar')">
+                    <div class="mission-title">📂 Part 5: 語法特訓</div>
+                    <div class="mission-desc">掌握商業環境中的介系詞與時態，建立 800 分的基礎。</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 30%"></div></div>
+                </div>
+                <div class="mission-card" onclick="startGame('vocab')">
+                    <div class="mission-title">🤝 Part 6: 商務詞彙</div>
+                    <div class="mission-desc">會議、合約、人事常用單字辨析。</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 10%"></div></div>
+                </div>
+                 <div class="mission-card" onclick="startGame('reading')">
+                    <div class="mission-title">📧 Part 7: 閱讀理解</div>
+                    <div class="mission-desc">快速抓取 Email 與備忘錄中的關鍵資訊。</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game" class="game-area">
+            <button class="btn-back" onclick="goHome()">← 返回大廳</button>
+            <div class="question-header">
+                <span class="question-badge" id="q-category">GRAMMAR</span>
+            </div>
+            <div class="question-text" id="q-text">
+                Loading question...
+            </div>
+            <div class="options-grid" id="options-container">
+                </div>
+
+            <div class="explanation-box" id="explanation">
+                <strong>💡 解析：</strong> <span id="explanation-text"></span>
+            </div>
+
+            <button class="btn-next" id="next-btn" onclick="nextQuestion()">下一題</button>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. Game Data (模擬資料庫) ---
+        // 為了達到 800 分，這裡的題目設計涵蓋易混淆單字與文法陷阱
+        const questions = {
+            'grammar': [
+                {
+                    id: 1,
+                    text: "_______ extreme weather conditions, the outdoor marketing event was postponed.",
+                    options: ["Because", "Due to", "Since", "Although"],
+                    correct: 1, // Index of correct answer
+                    explanation: "需選介系詞片語接名詞片語 'extreme weather conditions'。Because 和 Since 是連接詞，需接子句；Although 語意不符。'Due to' 等於 Because of，符合語法與語意。"
+                },
+                {
+                    id: 2,
+                    text: "The CEO requested that the annual report _______ submitted by Friday noon.",
+                    options: ["is", "be", "was", "will be"],
+                    correct: 1,
+                    explanation: "這是『假設語氣』(Subjunctive Mood) 的用法。表示建議、要求、命令的動詞 (request, suggest, order) 後接 that 子句時，動詞需用原形 (should be 省略 should)。"
+                }
+            ],
+            'vocab': [
+                {
+                    id: 1,
+                    text: "We need to reach a _______ regarding the new budget allocation.",
+                    options: ["consensus", "conscience", "prediction", "revenue"],
+                    correct: 0,
+                    explanation: "Consensus 意為『共識』，reach a consensus 是常見商務搭配詞。Conscience 是良心，語意不符。"
+                },
+                {
+                    id: 2,
+                    text: "The merger will have a significant _______ on the company's stock price.",
+                    options: ["affect", "effect", "defect", "infect"],
+                    correct: 1,
+                    explanation: "Have an effect on (對...產生影響) 是固定用法。Affect 是動詞，Effect 是名詞。Defect 是缺陷。"
+                }
+            ],
+            'reading': [
+                {
+                    id: 1,
+                    text: "[Email Header] Subject: Update on Project Alpha.<br><br>Dear Team, Please be advised that the deadline has been extended.",
+                    options: ["The project is cancelled", "The team has more time", "The deadline is sooner", "The project is complete"],
+                    correct: 1,
+                    explanation: "閱讀理解題。'Deadline has been extended' 意味著截止日期延後，因此團隊有更多時間 (The team has more time)。"
+                }
+            ]
+        };
+
+        // --- 2. State Management ---
+        let currentMode = '';
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let isAnswered = false;
+
+        // --- 3. DOM Elements ---
+        const dashboard = document.getElementById('dashboard');
+        const gameArea = document.getElementById('game');
+        const scoreEl = document.getElementById('score');
+        const streakEl = document.getElementById('streak');
+        const qText = document.getElementById('q-text');
+        const qCategory = document.getElementById('q-category');
+        const optionsContainer = document.getElementById('options-container');
+        const explanationBox = document.getElementById('explanation');
+        const explanationText = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        // --- 4. Functions ---
+
+        function startGame(mode) {
+            currentMode = mode;
+            currentIndex = 0;
+            isAnswered = false;
+            
+            // UI Switch
+            dashboard.style.display = 'none';
+            gameArea.style.display = 'block';
+            
+            loadQuestion();
+        }
+
+        function goHome() {
+            dashboard.style.display = 'block';
+            gameArea.style.display = 'none';
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            explanationBox.style.display = 'none';
+            nextBtn.style.display = 'none';
+            optionsContainer.innerHTML = ''; // Clear old options
+
+            const questionSet = questions[currentMode];
+            
+            // Check if finished
+            if (currentIndex >= questionSet.length) {
+                finishGame();
+                return;
+            }
+
+            const q = questionSet[currentIndex];
+            qCategory.textContent = currentMode.toUpperCase() + " • Q" + (currentIndex + 1);
+            qText.innerHTML = q.text;
+
+            // Generate Options
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            if (isAnswered) return; // Prevent multiple clicks
+            isAnswered = true;
+
+            const q = questions[currentMode][currentIndex];
+            const isCorrect = selectedIndex === q.correct;
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                score += 10 + (streak * 2); // Bonus for streak
+                streak++;
+                btnElement.innerHTML += ' ✅';
+            } else {
+                btnElement.classList.add('wrong');
+                streak = 0; // Reset streak
+                btnElement.innerHTML += ' ❌';
+                // Highlight the correct one
+                allBtns[q.correct].classList.add('correct');
+            }
+
+            // Update Stats
+            updateStats();
+
+            // Show Explanation
+            explanationText.textContent = q.explanation;
+            explanationBox.style.display = 'block';
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        function updateStats() {
+            scoreEl.textContent = score;
+            streakEl.textContent = streak;
+            
+            // Simple animation
+            scoreEl.parentElement.style.transform = "scale(1.2)";
+            setTimeout(() => {
+                scoreEl.parentElement.style.transform = "scale(1)";
+            }, 200);
+        }
+
+        function finishGame() {
+            gameArea.innerHTML = `
+                <div style="text-align:center; padding: 2rem;">
+                    <h2>🎉 任務完成！</h2>
+                    <p>你完成了 ${currentMode} 模組的訓練。</p>
+                    <p style="font-size: 2rem; color: var(--primary); font-weight:bold;">總分: ${score}</p>
+                    <button class="btn-next" style="display:inline-block; margin-top:1rem;" onclick="location.reload()">回到大廳</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
